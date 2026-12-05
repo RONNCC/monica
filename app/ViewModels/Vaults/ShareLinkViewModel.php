@@ -175,7 +175,16 @@ class ShareLinkViewModel
 
     public function visitsEmptyLine(): string
     {
+        if ($this->shareLink->view_count > 0) {
+            return trans_choice('Nobody has opened this address in the last :count day.|Nobody has opened this address in the last :count days.', max(1, (int) config('monica.share_link_visit_retention_in_days')));
+        }
+
         return __('Nothing has opened this address. Every visit appears here with its date, its time and roughly where it came from. There is no account behind the link, so nothing about the person is recorded.');
+    }
+
+    public function visitsRetention(): string
+    {
+        return trans_choice('Visits are kept for :count day, then removed for good.|Visits are kept for :count days, then removed for good.', max(1, (int) config('monica.share_link_visit_retention_in_days')));
     }
 
     /** @return LengthAwarePaginator<int, array{when: string, where: string, agent: string, failed: bool}> */

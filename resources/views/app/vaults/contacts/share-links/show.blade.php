@@ -76,7 +76,9 @@
         @endforelse
 
         <x-slot:footer>
-          <x-pagination :paginator="$visits" :size="$viewModel->size()" :default="$viewModel->defaultSize()" id="visits" />
+          <p class="text-pretty text-muted">{{ $viewModel->visitsRetention() }}</p>
+
+          <x-pagination :paginator="$visits" :size="$viewModel->size()" :default="$viewModel->defaultSize()" id="visits" class="mt-3" />
         </x-slot:footer>
       </x-panel>
     </div>

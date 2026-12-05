@@ -35,12 +35,11 @@ updated_at                  datetime
 - A failed password attempt is recorded too. It is the only signal the owner has that a link may have leaked.
 - Repeated failures throttle the link and notify the owner. Section 3.3 applies: the link is protected and the owner is told why, it is not silently disabled.
 - The visitor is never identified. There is no account behind them and none is created (4.4). What is stored is coarse and enough to answer "was this opened, roughly when, roughly from where".
-- Rows are pruned after a retention period, and the aggregate counters on the link survive the pruning.
+- Rows are pruned by the daily `model:prune` once they are older than `monica.share_link_visit_retention_in_days`, 90 days by default, and the aggregate counters on the link survive the pruning. The page of the link states the period.
 - Revoking a link keeps its visits. That history is the point.
 
 ## Not done yet
 
-- **Nothing prunes a row.** Retention is the open question below, so rows accumulate.
 - **Repeated failures tell nobody.** The failed attempts are written down and the two public routes are throttled, which is the part that had to exist first. [Notification](042-notification-done.md) now exists and is deliberately not limited to reminders, so telling the owner about a run of them is a producer nobody has written rather than a model nobody has built.
 - **Nothing resolves an address to a country.** The column is filled from what the caller passes, `SharedContactController` passes nothing, and no lookup exists behind it. The screen reads the address instead, and switches to the country the day something fills that column.
 
@@ -54,4 +53,4 @@ updated_at                  datetime
 
 ## Open questions
 
-- How long the address is kept. It is personal data about somebody who never agreed to anything with us, which argues for keeping it briefly or hashing it. The country column exists so the useful part survives the pruning.
+- Whether the address should go before the rest of the visit. It is personal data about somebody who never agreed to anything with us, and today it is kept exactly as long as the visit. Hashing it, or clearing it sooner, would keep the row useful for longer. The country column exists so the useful part survives either.

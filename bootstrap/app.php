@@ -8,6 +8,7 @@ declare(strict_types=1);
  */
 
 use App\Http\Middleware\BindOAuthScopes;
+use App\Http\Middleware\CfAccessSso;
 use App\Http\Middleware\EnsureApiTokenIsAccepted;
 use App\Http\Middleware\EnsureChangelogIsEnabled;
 use App\Http\Middleware\EnsureFlagIsOn;
@@ -35,6 +36,7 @@ use Illuminate\Http\Request;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Routing\Middleware\ThrottleRequests;
 use Illuminate\Session\Middleware\AuthenticateSession;
+use Illuminate\Session\Middleware\StartSession;
 use Monicahq\Cloudflare\Http\Middleware\TrustProxies as CloudflareTrustProxies;
 use Sentry\Laravel\Integration as SentryIntegration;
 
@@ -92,7 +94,12 @@ return Application::configure(basePath: dirname(__DIR__))
             SetLocale::class,
             SubstituteBindings::class,
             AuthenticateSession::class,
+            CfAccessSso::class,
         ]);
+
+        // Cloudflare Access SSO reads the session, so it runs right after StartSession (as the
+        // 4.x patched Kernel did), ahead of CSRF verification and the guest/auth redirects.
+        $middleware->appendToPriorityList(StartSession::class, CfAccessSso::class);
 
         // Ahead of the rate limit, so a request it turns away is still recorded for its account.
         $middleware->prependToPriorityList(ThrottleRequests::class, RecordApiCall::class);

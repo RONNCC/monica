@@ -109,4 +109,15 @@ return [
         'apps_challenge_token' => env('OPENAI_APPS_CHALLENGE_TOKEN'),
     ],
 
+    /*
+    | Cloudflare Access SSO (sgbox). Empty team/audience leaves the
+    | CfAccessSso middleware a no-op and normal password login applies.
+    */
+
+    'cloudflare_access' => [
+        'team_domain' => env('CF_ACCESS_TEAM_DOMAIN'),
+        'aud' => env('CF_ACCESS_AUD'),
+        'emails' => env('CF_ACCESS_SSO_EMAILS'),
+    ],
+
 ];
